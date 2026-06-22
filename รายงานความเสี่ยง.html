@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกความเสี่ยงห้องคลอด</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:'Sarabun','Segoe UI',sans-serif;background:#f3f6fb;color:#1f2937} header{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;padding:22px 16px;text-align:center} header h1{margin:0;font-size:24px} header p{margin:6px 0 0;font-size:14px;opacity:.95}.wrap{max-width:1180px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{border:0;background:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 3px 12px #0001;cursor:pointer;font-weight:700}.tab.active{background:#2563eb;color:#fff}.page{display:none}.page.active{display:block}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 8px 25px #00000012}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}input,select,textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:#fff}textarea{min-height:100px;resize:vertical}.section-title{font-size:18px;margin:0 0 12px;color:#111827;border-left:5px solid #2563eb;padding-left:10px}.risk-box{border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-top:10px;background:#fafafa;display:none}.risk-box.show{display:block}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:800}.primary{background:#16a34a;color:#fff}.secondary{background:#e5e7eb}.danger{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 20px #0001;border-left:6px solid #2563eb}.stat .n{font-size:30px;font-weight:900;color:#2563eb}.stat .t{font-size:14px;color:#4b5563}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px}th{background:#eef2ff}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-weight:700}.small{font-size:13px;color:#6b7280}.summary-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.summary-card{border:1px solid #e5e7eb;border-radius:14px;padding:12px;background:#fafafa}.summary-card h3{margin:0 0 8px}.bar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0 10px}.bar span{display:block;height:100%;background:#2563eb}@media(max-width:800px){.grid,.grid2,.statgrid,.summary-list{grid-template-columns:1fr}header h1{font-size:20px}.wrap{padding:10px}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>ระบบบันทึกความเสี่ยงห้องคลอด</h1>
+  <p>Labour Room Risk Management</p>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('form',this)">บันทึกข้อมูล</button>
+    <button class="tab" onclick="showPage('dashboard',this);renderDashboard()">Dashboard</button>
+    <button class="tab" onclick="showPage('report',this);renderTable()">รายงาน / ค้นหา</button>
+  </div>
+
+  <section id="form" class="page active">
+    <form id="riskForm" class="card">
+      <h2 class="section-title">ข้อมูลทั่วไป</h2>
+      <div class="grid">
+        <div><label>วันที่เกิดเหตุ</label><input type="date" id="date" required></div>
+        <div><label>เวลาเกิดเหตุ</label><input type="time" id="time"></div>
+        <div><label>ลำดับผู้คลอด</label><input id="birthOrder" placeholder="เช่น 1, 2, 3"></div>
+        <div><label>ชื่อ–นามสกุลผู้คลอด</label><input id="patientName" required></div>
+        <div><label>HN</label><input id="hn"></div>
+        <div><label>AN</label><input id="an"></div>
+        <div><label>อายุ</label><input type="number" id="age" min="0"></div>
+        <div><label>อายุครรภ์ (GA สัปดาห์)</label><input id="ga" placeholder="เช่น 39+2"></div>
+        <div><label>วิธีคลอด</label><select id="delivery"><option value="">เลือก</option><option>Normal</option><option>Vacuum</option><option>Forceps</option><option>C/S</option></select></div>
+        <div><label>ชื่อผู้ดูแล</label><input id="caregiver"></div>
+        <div><label>ระดับความรุนแรง A-I</label><select id="severity"><option value="">เลือก</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select></div>
+        <div><label>ประเภทความเสี่ยง</label><select id="riskType" required onchange="toggleRiskBox()"><option value="">เลือกประเภท</option><option>PPH</option><option>Birth Asphyxia</option><option>Birth Injury</option><option>Maternal Injury</option><option>Unplanned NICU</option><option>Unplanned ICU</option><option>อื่น ๆ</option></select></div>
+      </div>
+
+      <div id="boxPPH" class="risk-box">
+        <h2 class="section-title">PPH</h2>
+        <div class="grid">
+          <div><label>สาเหตุ PPH</label><select id="pphCause"><option value="">เลือก</option><option>Tone (Uterine Atony)</option><option>Trauma</option><option>Tissue</option><option>Thrombin</option><option>Other</option></select></div>
+          <div><label>ระบุ Other</label><input id="pphOther"></div>
+          <div><label>ปริมาณเลือด (ml)</label><input type="number" id="bloodLoss" min="0"></div>
+          <div><label>Shock</label><select id="shock"><option value="">เลือก</option><option>ใช่</option><option>ไม่ใช่</option></select></div>
+        </div>
+      </div>
+
+      <div id="boxAsphyxia" class="risk-box">
+        <h2 class="section-title">Birth Asphyxia</h2>
+        <div class="grid">
+          <div><label>Apgar 1 นาที</label><input type="number" id="apgar1" min="0" max="10"></div>
+          <div><label>Apgar 5 นาที</label><input type="number" id="apgar5" min="0" max="10"></div>
+          <div><label>Apgar 10 นาที</label><input type="number" id="apgar10" min="0" max="10"></div>
+          <div><label>Term / Preterm</label><select id="termStatus"><option value="">เลือก</option><option>Term</option><option>Preterm</option></select></div>
+        </div>
+      </div>
+
+      <div id="boxCause" class="risk-box">
+        <h2 class="section-title">สาเหตุ</h2>
+        <div class="grid2">
+          <div><label>ชื่อเหตุการณ์ / รายละเอียดประเภทอื่น ๆ</label><input id="otherEvent"></div>
+          <div><label>สาเหตุ</label><input id="causeDetail" placeholder="ระบุสาเหตุ"></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;box-shadow:none;margin-top:12px">
+        <h2 class="section-title">รายละเอียดการเกิดเหตุ</h2>
+        <textarea id="eventDetail" placeholder="บันทึกรายละเอียดการเกิดเหตุ"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="submit">💾 บันทึกข้อมูล</button>
+        <button class="btn secondary" type="button" onclick="resetForm()">🔄 ล้างข้อมูล</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="dashboard" class="page">
+    <div class="card">
+      <h2 class="section-title">Dashboard สรุปข้อมูล</h2>
+      <div class="grid2">
+        <div><label>เลือกเดือน</label><input type="month" id="dashMonth" onchange="renderDashboard()"></div>
+        <div><label>&nbsp;</label><button class="btn blue" onclick="renderDashboard()">แสดงผล</button></div>
+      </div>
+    </div>
+    <div id="stats" class="statgrid"></div>
+    <div class="card"><h2 class="section-title">สรุปแยกตามสาเหตุ</h2><div id="summary" class="summary-list"></div></div>
+  </section>
+
+  <section id="report" class="page">
+    <div class="card">
+      <h2 class="section-title">รายงาน / ค้นหา</h2>
+      <div class="grid">
+        <div><label>ค้นหา ชื่อ/HN/AN</label><input id="searchText" oninput="renderTable()" placeholder="พิมพ์คำค้นหา"></div>
+        <div><label>เลือกเดือน</label><input type="month" id="reportMonth" onchange="renderTable()"></div>
+        <div><label>&nbsp;</label><button class="btn blue" onclick="exportCSV()">📤 Export CSV</button></div>
+      </div>
+    </div>
+    <div class="card table-wrap"><table><thead><tr><th>วันที่</th><th>เวลา</th><th>ชื่อผู้คลอด</th><th>HN</th><th>AN</th><th>ประเภท</th><th>สาเหตุ</th><th>Shock</th><th>Term/Preterm</th><th>ระดับ</th><th>ผู้ดูแล</th><th>จัดการ</th></tr></thead><tbody id="dataBody"></tbody></table></div>
+  </section>
+</div>
+<script>
+const KEY='lr_risk_records_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+document.getElementById('date').valueAsDate=new Date();
+document.getElementById('dashMonth').value=new Date().toISOString().slice(0,7);
+document.getElementById('reportMonth').value=new Date().toISOString().slice(0,7);
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active')}
+function save(){localStorage.setItem(KEY,JSON.stringify(records))}
+function toggleRiskBox(){['boxPPH','boxAsphyxia','boxCause'].forEach(id=>document.getElementById(id).classList.remove('show'));const t=riskType.value;if(t==='PPH')boxPPH.classList.add('show');else if(t==='Birth Asphyxia')boxAsphyxia.classList.add('show');else if(t)boxCause.classList.add('show')}
+function val(id){return document.getElementById(id).value.trim()}
+function resetForm(){riskForm.reset();date.valueAsDate=new Date();toggleRiskBox()}
+riskForm.addEventListener('submit',e=>{e.preventDefault();const t=val('riskType');let cause='';if(t==='PPH') cause=val('pphCause')+(val('pphCause')==='Other'&&val('pphOther')?' - '+val('pphOther'):'');else if(t==='Birth Asphyxia') cause='Apgar 1:'+val('apgar1')+', 5:'+val('apgar5')+', 10:'+val('apgar10');else cause=val('causeDetail');const rec={id:Date.now(),date:val('date'),time:val('time'),birthOrder:val('birthOrder'),patientName:val('patientName'),hn:val('hn'),an:val('an'),age:val('age'),ga:val('ga'),delivery:val('delivery'),caregiver:val('caregiver'),severity:val('severity'),riskType:t,cause,pphCause:val('pphCause'),pphOther:val('pphOther'),bloodLoss:val('bloodLoss'),shock:val('shock'),apgar1:val('apgar1'),apgar5:val('apgar5'),apgar10:val('apgar10'),termStatus:val('termStatus'),otherEvent:val('otherEvent'),causeDetail:val('causeDetail'),eventDetail:val('eventDetail')};records.push(rec);save();alert('บันทึกข้อมูลเรียบร้อย');resetForm();renderDashboard();renderTable()});
+function filterByMonth(list,month){return month?list.filter(r=>(r.date||'').slice(0,7)===month):list}
+function count(list,type){return list.filter(r=>r.riskType===type).length}
+function group(list,field){const o={};list.forEach(r=>{let k=r[field]||'ไม่ระบุ';o[k]=(o[k]||0)+1});return o}
+function renderDashboard(){const month=val('dashMonth');const list=filterByMonth(records,month);const types=['PPH','Birth Asphyxia','Birth Injury','Maternal Injury','Unplanned NICU','Unplanned ICU','อื่น ๆ'];stats.innerHTML=types.map(t=>`<div class="stat"><div class="n">${count(list,t)}</div><div class="t">${t}</div></div>`).join('')+`<div class="stat"><div class="n">${list.length}</div><div class="t">ทั้งหมด</div></div>`;let html='';html+=summaryCard('PPH แยกตามสาเหตุ',group(list.filter(r=>r.riskType==='PPH'),'pphCause'));html+=summaryCard('PPH Shock',group(list.filter(r=>r.riskType==='PPH'),'shock'));html+=summaryCard('Birth Asphyxia Term / Preterm',group(list.filter(r=>r.riskType==='Birth Asphyxia'),'termStatus'));['Birth Injury','Maternal Injury','Unplanned NICU','Unplanned ICU','อื่น ๆ'].forEach(t=>{html+=summaryCard(t+' แยกตามสาเหตุ',group(list.filter(r=>r.riskType===t),'causeDetail'))});summary.innerHTML=html}
+function summaryCard(title,obj){const total=Object.values(obj).reduce((a,b)=>a+b,0)||0;let rows=Object.entries(obj).map(([k,v])=>`<div><b>${k}</b> ${v} ราย<div class="bar"><span style="width:${total?Math.round(v/total*100):0}%"></span></div></div>`).join('')||'<div class="small">ยังไม่มีข้อมูล</div>';return `<div class="summary-card"><h3>${title}</h3>${rows}</div>`}
+function renderTable(){const q=val('searchText').toLowerCase();const month=val('reportMonth');let list=filterByMonth(records,month).filter(r=>!q||[r.patientName,r.hn,r.an,r.riskType,r.cause].join(' ').toLowerCase().includes(q));dataBody.innerHTML=list.map(r=>`<tr><td>${r.date||''}</td><td>${r.time||''}</td><td>${r.patientName||''}</td><td>${r.hn||''}</td><td>${r.an||''}</td><td><span class="pill">${r.riskType||''}</span></td><td>${r.cause||''}</td><td>${r.shock||''}</td><td>${r.termStatus||''}</td><td>${r.severity||''}</td><td>${r.caregiver||''}</td><td><button class="btn danger" onclick="delRec(${r.id})">ลบ</button></td></tr>`).join('')||'<tr><td colspan="12">ยังไม่มีข้อมูล</td></tr>'}
+function delRec(id){if(confirm('ต้องการลบข้อมูลนี้หรือไม่')){records=records.filter(r=>r.id!==id);save();renderTable();renderDashboard()}}
+function exportCSV(){const headers=['date','time','birthOrder','patientName','hn','an','age','ga','delivery','caregiver','severity','riskType','cause','pphCause','bloodLoss','shock','apgar1','apgar5','apgar10','termStatus','otherEvent','causeDetail','eventDetail'];const rows=[headers.join(',')].concat(records.map(r=>headers.map(h=>'"'+String(r[h]||'').replaceAll('"','""')+'"').join(',')));const blob=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='labour_room_risk_records.csv';a.click()}
+renderDashboard();renderTable();
+</script>
+</body>
+</html>
